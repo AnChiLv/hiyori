@@ -1,0 +1,321 @@
+/* Keep the six destinations usable from small phones to laptops. */
+@media(min-width:706px){
+ nav{gap:clamp(16px,2.35vw,34px)}
+}
+@media(min-width:706px) and (max-width:980px){
+ nav{left:52%;gap:clamp(11px,1.6vw,16px)}
+ .tools .history{font-size:0;gap:0}
+ .tools .divider{display:none}
+}
+@media(min-width:706px) and (max-width:800px){
+ nav{left:53%}
+ nav a{font-size:.83rem;letter-spacing:.01em}
+ .brand img{height:36px}
+}
+@media(max-width:705px){
+ nav a{width:calc(100% / 6)}
+}
+@media(max-width:365px){
+ nav a{font-size:.78rem}
+}
+.life-links,.life-topics{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:1px solid var(--border);border-radius:5px;background:white}
+.life-links a{display:flex;flex-direction:column;justify-content:center;gap:7px;padding:19px 15px}
+.life-links a+a,.life-topics button+button{border-left:1px solid var(--border)}
+.life-links a span{display:flex;align-items:center;justify-content:space-between;gap:4px;color:var(--ink);font-size:.96rem;font-weight:540}
+.life-links a svg{color:var(--ochre)}
+.life-links a small,.life-select small{color:var(--sub);font:400 .89rem/1.5 var(--jp);display:block}
+.life-links a:hover,.life-topics button:hover,.life-select:hover{background:#f4f7f3}
+.saved-life{grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr));gap:1px;background:var(--border);overflow:hidden}
+.saved-life>div{position:relative;background:white}
+.saved-life a{padding-right:46px;height:100%}
+.saved-life>div .star{top:11px;right:7px}
+.life-top{margin:4px 0 20px}
+.life-topics{margin-bottom:20px;overflow:hidden}
+.life-topics button{min-height:49px;font-size:.95rem;letter-spacing:.045em;color:#45574e}
+.life-topics button[aria-pressed=true]{color:white;background:var(--accent)}
+.life-grid{display:grid;grid-template-columns:minmax(264px,.9fr) minmax(0,2fr);grid-template-rows:auto 1fr;column-gap:24px;row-gap:13px}
+.life-kinds{width:100%;display:flex}
+.life-kinds button{flex:1;min-height:35px;font-size:.93rem}
+.life-list{grid-row:2;grid-column:1;padding:0;overflow:hidden;display:grid;grid-template-rows:repeat(5,1fr) auto}
+.life-select{min-height:74px;display:grid;grid-template-columns:22px 1fr 19px;text-align:left;gap:10px;padding:12px clamp(11px,1.45vw,20px);color:#233d33;font-weight:520}
+.life-select+button{border-top:1px solid #e3e9e2}
+.life-select>span:first-child{font-size:.79rem;font-variant-numeric:tabular-nums;color:var(--sub)}
+.life-select>svg{color:var(--sub)}
+.life-select[aria-pressed=true]{background:#eaf2eb;box-shadow:inset 3px 0 var(--accent)}
+.life-select[aria-pressed=true] span:first-child,.life-select[aria-pressed=true] svg{color:var(--accent)}
+.life-select small{margin-top:3px;font-size:.9rem}
+.life-practice{grid-row:1/3;grid-column:2;padding:15px clamp(18px,2.4vw,35px) 10px;min-width:0;scroll-margin-top:12px;display:flex;flex-direction:column;container-type:inline-size}
+.life-kicker{color:var(--sub);font-size:.85rem;letter-spacing:.055em;font-variant-numeric:tabular-nums}
+.life-model{text-align:center;padding:19px 0 21px;min-width:0}
+.life-model h2.jp{font:500 clamp(1.8rem,7.6cqw,3.3rem)/1.5 var(--display);letter-spacing:.04em;color:var(--ink);text-wrap:balance}
+.life-model h2.life-long{font-size:clamp(1.35rem,6.45cqw,2.7rem);letter-spacing:.012em}
+.life-model rt{font:400 .39em/1 var(--jp);letter-spacing:.03em;color:var(--sub)}
+.life-model p{color:#46564f;font-size:1.14rem;margin-top:7px;letter-spacing:.055em}
+.life-beats{display:flex;justify-content:center;gap:clamp(4px,1cqw,8px);flex-wrap:wrap}
+.life-group{display:flex;gap:inherit}
+.life-beat{border-radius:5px;flex-direction:column;min-width:0;width:clamp(39px,7.4cqw,53px);min-height:68px;padding:8px 2px 6px;gap:4px;border:1px solid var(--border);background:#fafbf8}
+.life-beat span{font:500 1.45rem/1.25 var(--jp);color:var(--ink)}
+.life-beat small{font-size:.91rem;color:var(--ochre);line-height:1.25}
+.life-beat.is-rest{border-style:dashed}
+.life-beat:focus-visible,.life-beat:hover{border-color:var(--accent);background:var(--soft)}
+.life-beat.playing,.life-controls .pill.playing{border-color:var(--accent);background:var(--accent);color:white;box-shadow:0 0 0 3px #c9dfd1}
+.life-beat.playing span,.life-beat.playing small{color:white}
+.life-caption{text-align:center;margin:10px 0 17px;color:var(--sub);font-size:.835rem}
+.life-controls{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:17px}
+.life-controls .pill{padding:0 22px;min-height:44px;font-size:.94rem;letter-spacing:.01em;white-space:nowrap}
+.life-controls [data-action=life-chain].playing span{font-size:0}
+.life-controls [data-action=life-chain].playing span:after{font-size:.9rem;content:"停止连读"}
+.life-note{display:flex;align-items:flex-start;gap:9px;background:#f4f6f2;border-radius:4px;padding:13px 16px;font-size:.935rem;line-height:1.75;margin:auto 0 7px;color:#46534c}
+.life-note svg{color:var(--ochre);margin-top:4px;flex-shrink:0}
+.life-turn{gap:8px}
+.life-turn button{font-size:.9rem;color:var(--accent);min-height:36px;gap:4px}
+.life-turn span,.life-credit{font-size:.79rem;color:var(--sub)}
+.life-credit{text-align:right;padding-top:11px}
+.life-credit a:hover{text-decoration:underline}
+@container (max-width:510px){
+ .life-model{padding-block:19px}
+ .life-model h2.jp{font-size:clamp(1.55rem,8.8cqw,2.4rem)}
+ .life-model h2.life-long{font-size:clamp(1.22rem,6.9cqw,2rem)}
+ .life-model p{font-size:1.03rem}
+ .life-controls{gap:6px;margin-bottom:20px}
+ .life-controls .pill{padding:0 10px;gap:5px;font-size:.87rem;min-height:42px}
+ .life-note{font-size:.88rem;padding:10px 11px}
+ .life-caption{margin:9px 0 17px}
+ .life-beat{width:clamp(35px,calc((100cqw - 42px)/8),48px);min-height:53px;padding:5px 1px;gap:2px}
+ .life-beat span{font-size:1.24rem}
+ .life-beat small{font-size:.84rem}
+ .life-beats{margin:auto;gap:6px}
+}
+@container (max-width:355px){
+ .life-beats{gap:4px}
+ .life-beat{width:clamp(35px,calc((100cqw - 28px)/8),46px)}
+ .life-controls{justify-content:space-between}
+ .life-controls .pill{padding:0 6px;flex-grow:1;min-height:41px;font-size:.83rem;gap:3px}
+ .life-controls [data-action=life-chain].playing span:after{font-size:.83rem}
+ .life-turn span{font-size:.72rem}
+ .life-turn button{font-size:.81rem;gap:1px}
+}
+@container (max-width:304px){
+ .life-controls .pill svg{display:none}
+ .life-turn span{font-size:.71rem}
+ .life-beat{width:calc((100cqw - 24px)/7)}
+ .life-model h2.jp{font-size:1.48rem}
+ .life-model h2.life-long{font-size:1.18rem}
+}
+@media(max-width:1000px){
+ .life-links:not(.saved-life){grid-template-columns:repeat(3,1fr)}
+ .life-links:not(.saved-life)>a:nth-child(4){border-left:none}
+ .life-links:not(.saved-life)>a:nth-child(n+4){border-top:1px solid var(--border)}
+ .life-grid{column-gap:16px;grid-template-columns:245px minmax(0,1fr)}
+ .life-select{padding:11px;gap:6px;font-size:.94rem}
+ .life-select small{font-size:.85rem}
+ .life-topics button{font-size:.92rem}
+}
+@media(max-width:760px){
+ .life-top{min-height:36px;margin:3px 0 14px}
+ .life-top h1{font-size:1.38rem}
+ .life-topics{grid-template-columns:repeat(3,1fr);margin-bottom:12px}
+ .life-topics button{min-height:39px;font-size:.87rem}
+ .life-topics>button:nth-child(4){border-left:none}
+ .life-topics>button:nth-child(n+4){border-top:1px solid var(--border)}
+ .life-grid{display:flex;flex-direction:column;gap:12px}
+ .life-kinds button{min-height:32px;font-size:.87rem}
+ .life-practice{padding:12px 14px 9px}
+ .life-select{min-height:64px;padding:10px 15px;gap:10px}
+ .life-note{margin-bottom:7px}
+ .life-kicker{font-size:.8rem}
+ .life-links a{padding:12px 10px;gap:4px}
+ .life-links a span{font-size:.87rem}
+ .life-links a small{font-size:.8rem;overflow-wrap:anywhere}
+ .saved-life a{padding-right:48px}
+}
+.life-review{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:100%}
+@media(max-width:370px){
+ .life-review .reading-guide{column-gap:5px}
+ .life-review .example-reading{font-size:1.12rem}
+}
+
+/* One meaning spans exactly the kana of its word or expression. */
+.life-piece{border-radius:4px}
+.life-piece.playing{background:#e8f2e9;color:var(--accent)}
+.life-annotated{--term-gap:clamp(12px,2.25cqw,19px);gap:12px var(--term-gap)}
+.life-clause{display:flex;gap:var(--term-gap);justify-content:center;max-width:100%;flex-wrap:wrap}
+.life-term{display:inline-flex;flex-direction:column;align-items:stretch;min-width:0}
+.life-term .life-group{gap:3px}
+.life-term .life-beat{flex:1 0 auto;width:clamp(38px,6.7cqw,49px)}
+.life-meaning{display:flex;align-items:center;justify-content:center;white-space:nowrap;color:var(--accent);border-top:2px solid #b8ccbf;margin-top:5px;padding:5px 1px 2px;font:500 .94rem/1.4 var(--font)}
+.life-meaning:is(button){min-height:34px}
+.life-term:has(.playing,.life-beat:focus-visible) .life-meaning,.life-meaning:is(button):hover,.life-meaning:focus-visible{border-color:var(--gold);color:#75541e;background:#fcf7eb}
+.life-annotated+.life-caption{margin-top:7px}
+.life-review{gap:10px 13px;margin-bottom:5px}
+.life-review .life-meaning{font-size:.85rem;line-height:1.3;padding:4px 1px 0;margin-top:4px;border-width:1px}
+.life-review .reading-guide{justify-content:center;column-gap:4px}
+@container (max-width:550px){
+ .life-annotated{--term-gap:10px}
+ .life-term .life-beat{width:clamp(35px,calc((100cqw - 42px)/8),46px)}
+ .life-meaning{font-size:.86rem}
+}
+@container (max-width:370px){
+ .life-annotated{--term-gap:7px;row-gap:7px}
+ .life-term .life-group{gap:2px}
+ .life-term .life-beat{width:clamp(34px,calc((100cqw - 34px)/8),41px)}
+ .life-meaning{font-size:.81rem;margin-top:4px;padding:4px 0 1px}
+ .life-meaning:is(button){min-height:29px}
+}
+@container (max-width:304px){
+ .life-term .life-beat{width:calc((100cqw - 38px)/7)}
+}
+
+/* Extra scenes, paired expressions and practice progress */
+.life-links:not(.saved-life){grid-template-columns:repeat(3,minmax(0,1fr))}
+.life-links:not(.saved-life)>a:nth-child(3n+1){border-left:0}
+.life-links:not(.saved-life)>a:nth-child(n+4){border-top:1px solid var(--border)}
+.life-links:not(.saved-life) a{gap:4px;padding:14px 18px}
+.life-links:not(.saved-life) small{white-space:nowrap;text-overflow:ellipsis;max-width:100%;overflow:hidden}
+.life-pages{display:flex;border-top:1px solid var(--border);padding:8px;gap:6px;align-items:center}
+.life-pages button{flex:1;color:var(--sub);min-height:35px;border-radius:4px;font-size:.88rem;gap:5px}
+.life-pages button[aria-pressed=true],.life-pages button:hover{color:var(--accent);background:var(--soft);font-weight:600}
+.life-pages small{font-size:.79rem;font-variant-numeric:tabular-nums}
+.life-select [aria-label=已练习]{color:var(--good)}
+.life-practice:focus{outline:none}
+.life-kicker .life-go{background:var(--soft);border-radius:4px;font-weight:600;padding:0 18px;gap:6px;min-height:38px}
+.life-kicker .life-go:hover{background:var(--accent);color:white}
+.life-context{display:grid;gap:7px;border-top:1px solid #e3e9e2;padding:13px 0;margin-bottom:2px}
+.life-usage,.life-pair{display:flex;gap:12px;align-items:baseline}
+.life-pair>span,.life-usage>span{color:var(--sub);font-size:.865rem;flex:0 0 4.2rem;letter-spacing:.035em}
+.life-pair>div,.life-examples{display:flex;flex-wrap:wrap;gap:6px 8px}
+.life-pair button,.life-examples button{min-height:34px;padding:4px 14px;border-radius:4px;font-size:.88rem;border:1px solid var(--border);color:var(--accent);gap:5px}
+.life-pair button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+.life-pair button:not([aria-pressed=true]):hover,.life-examples button:hover,.life-words button{background:var(--soft);border-color:var(--soft)}
+.life-words button{color:#485e53;font-size:.84rem;padding:4px 9px}
+.life-words b{font:500 1rem var(--jp);color:var(--ink)}
+.life-words button:hover{border-color:#b8ccbf}
+.life-usage p{font:500 1.32rem/1.85 var(--jp)}
+.life-usage small{font-size:.93rem;color:var(--sub)}
+.life-usage rt,.life-quiz rt{font-size:.55em;font-weight:400}
+.life-usage mark,.life-quiz mark{color:#845712;background:#fbf4df;border-radius:3px}
+.life-examples{padding-left:calc(4.2rem + 12px)}
+.life-examples button{font-size:.84rem;padding:5px 8px;text-align:left}
+.life-examples svg{flex-shrink:0}
+.life-piece{white-space:nowrap}
+.life-beat span{white-space:nowrap}
+.life-kicker .static-star{margin:0}
+.life-kicker>div{display:flex;align-items:center;gap:12px}
+.life-kicker .life-go{font-size:.89rem}
+.life-beat.is-blend span{font-size:1.08rem}
+@media(max-width:900px){
+ .life-topics button{font-size:.85rem;letter-spacing:0}
+}
+@media(max-width:760px){
+ .life-topics>button:nth-child(7){border-left:none}
+ .life-links:not(.saved-life) a{padding:13px 9px}
+}
+@media(max-width:480px){
+ .life-links:not(.saved-life) a span{gap:0;letter-spacing:0;font-size:.85rem}
+ .life-links:not(.saved-life) a{min-width:0}
+ .life-links:not(.saved-life) small{white-space:normal;overflow-wrap:anywhere}
+ .life-credit{font-size:.74rem;text-align:center}
+}
+@container(max-width:480px){
+ .life-pair,.life-usage{gap:6px}
+ .life-pair>span,.life-usage>span{flex-basis:3.4rem;font-size:.79rem}
+ .life-examples{padding-left:0;gap:5px}
+ .life-usage p{font-size:1.15rem}
+ .life-pair>div{gap:5px}
+ .life-pair button{font-size:.81rem;padding:4px 8px;gap:3px}
+ .life-words b{font-size:.93rem}
+ .life-beat.is-blend span{font-size:.96rem}
+ .life-context{padding:10px 0}
+ .life-kicker .life-go{padding:0 9px;font-size:.85rem;gap:4px}
+ .life-controls{margin-bottom:15px}
+}
+@container(max-width:304px){
+ .life-pair button{padding-inline:6px}
+ .life-beat.is-blend span{font-size:.83rem}
+}
+
+/* The same three short activities work for a word or an entire phrase. */
+dialog.life-drill{width:min(500px,calc(100% - 24px));border-radius:10px}
+.life-quiz{text-align:center;padding-top:12px}
+.life-quiz h3{font:600 1.38rem var(--title);letter-spacing:.045em}
+.life-quiz>p{margin-top:10px;color:#48584e}
+.life-replay,.life-picks{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.life-replay{margin:18px 0}
+.life-replay button{color:var(--accent);background:var(--soft);border-radius:4px;min-height:39px;padding:0 16px;font-size:.91rem}
+.life-replay .playing{background:var(--accent);color:white}
+.life-line{font:500 1.46rem/2 var(--jp);margin:12px auto 18px;padding:13px 8px;background:#f8f9f5;border-radius:6px;overflow-wrap:anywhere}
+.life-blank{display:inline-block;min-width:2.4em;padding:0 3px;color:var(--ochre);border-bottom:2px solid var(--gold);line-height:1.5}
+.life-order{margin-bottom:16px}
+.life-order .life-line{margin-bottom:1px}
+.life-order button{font-size:.85rem;color:var(--accent);min-height:32px;padding-inline:10px}
+.life-order button:disabled{color:var(--sub);opacity:.6}
+.life-line i{display:inline-block;margin:0 4px;width:1em;border-bottom:2px solid #bac9bf}
+.life-picks button{border:1px solid var(--border);min-height:49px;border-radius:5px;text-align:center;padding:7px 14px;font:500 1.12rem/1.75 var(--jp)}
+.life-hear{flex-direction:column}
+.life-hear button{font:500 1rem/1.6 var(--font)}
+.life-picks button:hover:not(:disabled){border-color:var(--accent)}
+.life-picks button:disabled{opacity:.42}
+.life-picks .hit:disabled{background:var(--soft);border-color:#88ac94;opacity:1}
+.life-picks .miss{border-color:#caa668;background:#fffbef}
+.life-result{font-size:.92rem;line-height:1.9;color:var(--ochre);min-height:3.8em;margin:17px auto 8px}
+.life-result.correct{color:var(--good)}
+.life-result [lang=ja]{font:500 1.13rem/1.95 var(--jp)}
+.life-result .rv-note{display:flex;margin:6px auto}
+.life-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:16px}
+.life-bottom [hidden]{display:none}
+.life-bottom .pill{margin-left:auto}
+.life-bottom button:disabled{opacity:.42}
+@media(max-width:420px){
+ .life-drill .modal-inner{padding:18px 15px}
+ .life-quiz h3{font-size:1.24rem}
+ .life-line{font-size:1.22rem}
+ .life-replay{gap:6px}
+ .life-replay button{padding:0 10px;font-size:.86rem}
+ .life-picks{gap:6px}
+ .life-picks button{padding:6px 10px}
+}
+@container(max-width:355px){
+ .life-kicker{letter-spacing:0;font-size:.79rem}
+ .life-kicker>div{gap:4px}
+ .life-kicker .life-go{padding:0 8px;font-size:.81rem;min-height:34px}
+ .life-model{padding:15px 0}
+ .life-pair button{padding-inline:6px}
+}
+@container(max-width:309px){
+ .life-kicker .life-go svg{display:none}
+ .life-pair button{padding-inline:5px}
+}
+
+/* Each pronunciation stays under its own group of beats and its Chinese meaning. */
+.life-say{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:5px;background:var(--soft);color:var(--accent);min-height:34px;font:500 .93rem/1.2 var(--font);white-space:nowrap}
+.life-say svg{flex:none}
+.life-say span{font-variant-ligatures:none;letter-spacing:.012em}
+.life-say:hover,.life-say:focus-visible{background:#dfeee5}
+.life-say.playing{background:var(--accent);color:white}
+.life-term:has(.life-say.playing) .life-beat{background:var(--soft);border-color:#abc8b8}
+.life-term .life-meaning:is(button){margin-bottom:3px}
+.life-term:has(.life-beat:only-child) .life-say{gap:2px}
+.life-with-words .pill{padding-inline:clamp(10px,2.9cqw,21px)}
+.life-controls [data-action=life-follow].playing span{font-size:0}
+.life-controls [data-action=life-follow].playing span:after{content:"停止跟读";font-size:.9rem}
+.life-pages:has(button:nth-child(3)) button{flex-direction:column;gap:2px;line-height:1.35;min-height:46px;font-size:.83rem}
+.life-pages:has(button:nth-child(3)) small{font-size:.78rem;font-weight:400}
+@container(max-width:580px){
+ .life-with-words{gap:6px}
+ .life-with-words .pill{padding-inline:10px;gap:5px;font-size:.87rem}
+ .life-say{gap:3px;font-size:.86rem;min-height:33px}
+ .life-say svg{width:14px}
+ .life-term:has(.life-beat:only-child) .life-say{gap:1px}
+ .life-term:has(.life-beat:only-child) .life-say span{font-size:.79rem}
+}
+@container(max-width:448px){
+ .life-with-words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .life-with-words .pill{min-height:40px}
+ .life-controls.life-with-words .pill svg{display:block}
+ .life-annotated+.life-caption{font-size:.78rem;line-height:1.65;margin:11px 0 14px;text-wrap:balance}
+}
+@container(max-width:353px){
+ .life-say{font-size:.82rem}
+ .life-say svg{width:13px}
+ .life-term:has(.life-beat:only-child) .life-say svg{width:12px}
+}
