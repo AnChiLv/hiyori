@@ -78,6 +78,11 @@ try{
  if(![.75,1].includes(state.readingRate))state.readingRate=1;
  state.listened=state.listened.filter(id=>Object.hasOwn(window.NARRATION,id)||byStory[id]?.clips||Object.hasOwn(longById,id));
  if(!state.longTimes)state.longTimes={};
+ // Prune retired lessons from the saved lists without touching unrelated progress.
+ if(['stars','cinemaDone'].some(k=>Array.isArray(saved[k])&&saved[k].some(id=>
+  typeof id==='string'&&id.startsWith('cin-')&&!Object.hasOwn(cinemaItems,id)))){
+  localStorage.setItem(storeName,JSON.stringify({...saved,stars:state.stars,cinemaDone:state.cinemaDone}));
+ }
 }catch{noStorage=true}
 const save=()=>{try{localStorage.setItem(storeName,JSON.stringify(state))}catch{noStorage=true}};
 const add=(arr,id)=>{if(!arr.includes(id))arr.push(id)};
@@ -134,16 +139,12 @@ function paceTabs(key,cls=''){
 const planner=window.createReview({
  steps,units,kana,stories,state,icon,modal,dialog,record,notice,stopAudio,wordReading,
  play:(key,slow,btn)=>{
-  if(Object.hasOwn(cinemaItems,key)){
-   if(btn.classList.contains('playing'))return stopAudio();
-   return playSample(cinemaItems[key].audio,btn,slow ? .75 : 1,()=>record());
-  }
   const t=byStory[key];
   if(!t?.clips)return primer.play(key,slow,btn);
   if(btn.classList.contains('playing'))return stopAudio();
   playSample(t.clips[t.focus],btn,slow ? .75 : 1,()=>record());
  },
- source:key=>Object.hasOwn(cinemaItems,key)?cinema.source(cinemaItems[key]):byStory[key]?.clips?litCredits(byStory[key]):primer.source(key),shuffled,
+ source:key=>byStory[key]?.clips?litCredits(byStory[key]):primer.source(key),shuffled,
  isBusy:()=>!!currentAudio||!!document.querySelector('.cn-lesson[data-running]')||!!document.querySelector('.life-beat.playing')||!!document.querySelector('.audio-panel[data-mode]:not([data-mode=""])')
 });
 const primer=window.createPrimer({
@@ -151,7 +152,7 @@ const primer=window.createPrimer({
 });
 const daily=window.createDaily({main,state,icon,star,heading,record,planner,playSample,restBeat,stopAudio,dailyItems,dialog,modal,shuffled,add});
 const starter=window.createStarter({main,state,icon,heading,dialog,modal,restBeat,record,save,add,planner,playSample,stopAudio,shuffled,words:starterWords});
-const cinema=window.createCinema({main,state,icon,star,heading,dialog,modal,record,planner,add,shuffled,playSample,stopAudio,restBeat,notice,dailyItems});
+const cinema=window.createCinema({main,state,icon,star,heading,dialog,modal,record,planner,add,shuffled,playSample,stopAudio,restBeat,notice});
 const longReader=window.createLongReader({main,state,icon,star,record,add,save,notice});
 function resume(){
  if(state.resume==='kana'){
@@ -517,7 +518,7 @@ function preferences(){
  <p class="voice-help">点选即可试听「${byId[selected||'a'][state.type]}」。舒缓版延长单个假名的发声时间，常用词和短语按 0.82 倍速播放。</p>
  ${toggle('roman','显示罗马字')}${toggle('furigana','听读显示假名注音')}${toggle('translate','听读显示中文译文')}</div>
  <button data-action="rv-settings" class="rv-entry">${icon("repeat",18)}复习与提醒<span>时间与间隔${icon("next",15)}</span></button>
- <div class="pref-source">假名发音由 <a href="https://commons.wikimedia.org/wiki/Category:Audio_files_of_hiragana_(set_by_Hakatanoshio117117)" target="_blank" rel="noopener">Hakatanoshio117117</a> 录制，选自 Wikimedia Commons 的公有领域录音。已截取单音、调整音量，并制作保留音高的舒缓版。<br>常用词与短语由 Tofugu、WaniKani 和 Tatoeba 提供。<a href="assets/words/credits.html" target="_blank" rel="noopener">查看录音来源与许可</a>。<br><a href="assets/daily/credits.html" target="_blank" rel="noopener">生活日语录音来源与许可</a>。<br>影视日语中，经典电影片源见各片下方，现代情景选用生活日语录音。<br>文学听读选自 Wikimedia Commons 与 LibriVox，来源见各篇文末。<br>短文听读的原句与录音来自 <a href="https://tatoeba.org/en/downloads" target="_blank" rel="noopener">Tatoeba</a>，录音仅限非商业使用。逐句署名见各篇文末。</div>
+ <div class="pref-source">假名发音由 <a href="https://commons.wikimedia.org/wiki/Category:Audio_files_of_hiragana_(set_by_Hakatanoshio117117)" target="_blank" rel="noopener">Hakatanoshio117117</a> 录制，选自 Wikimedia Commons 的公有领域录音。已截取单音、调整音量，并制作保留音高的舒缓版。<br>常用词与短语由 Tofugu、WaniKani 和 Tatoeba 提供。<a href="assets/words/credits.html" target="_blank" rel="noopener">查看录音来源与许可</a>。<br><a href="assets/daily/credits.html" target="_blank" rel="noopener">生活日语录音来源与许可</a>。<br>影视日语选用生活日语录音，相关剧集介绍、预告或片段在片方页面打开。<br>文学听读选自 Wikimedia Commons 与 LibriVox，来源见各篇文末。<br>短文听读的原句与录音来自 <a href="https://tatoeba.org/en/downloads" target="_blank" rel="noopener">Tatoeba</a>，录音仅限非商业使用。逐句署名见各篇文末。</div>
  <button class="pill wide" data-action="close">完成</button>`,'prefs-box');
 }
 function progress(){

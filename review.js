@@ -29,10 +29,7 @@ window.createReview=function({steps,units,kana,stories,state,icon,modal,dialog,r
   });
  }
  // Modern scenes share a card with the same recording in daily practice.
- for(const c of window.CINEMA){
-  const {jp,zh}=c.focusLine;
-  aliases.set(c.id,c.daily?aliases.get(c.daily):register(tag(jp),{jp,zh,read:c.read,audio:c.id,kind:'影视'}));
- }
+ for(const c of window.CINEMA)aliases.set(c.id,aliases.get(c.daily));
  for(const group of window.STARTER_GROUPS){
   for(const {jp,read,sounds,zh,audio} of group.words){
    aliases.set(audio,register(tag(jp),{jp,read,sounds,zh,audio,kind:'词汇'}));
@@ -54,7 +51,12 @@ window.createReview=function({steps,units,kana,stories,state,icon,modal,dialog,r
   if(temporary)return;
   let raw=null;
   try{raw=localStorage.getItem(key)}catch{temporary=true}
-  try{plan=parse(JSON.parse(raw),id=>cards.has(id))}catch{plan=parse(null,id=>cards.has(id))}
+  try{
+   const data=JSON.parse(raw);
+   plan=parse(data,id=>cards.has(id));
+   // Only keep cards that can still be studied on this site.
+   if(data?.entries&&Object.keys(data.entries).some(id=>!cards.has(id)))persist();
+  }catch{plan=parse(null,id=>cards.has(id))}
   // Older versions saved completions, but no per-item dates. Start these once today.
   if(!raw){
    for(const id of [...state.smallDone,...state.mastered,...state.passed,...state.read,...state.cinemaDone])enroll(aliases.get(id));
