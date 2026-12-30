@@ -1,289 +1,291 @@
 'use strict';
-window.createCinema=function({main,state,icon,star,heading,dialog,modal,record,planner,add,shuffled,playSample,stopAudio,restBeat,notice}){
+window.createCinema=function({main,state,icon,star,heading,dialog,modal,record,planner,add,shuffled,stopAudio,notice}){
  const list=window.CINEMA;
  const pad=n=>String(n).padStart(2,'0');
- const art=c=>`<span aria-hidden="true" class="cn-photo" style="background-position:${[.45,50,99.55][c.index%3]}% ${[.55,50,99.45][Math.floor(c.index/3)]}%"></span>`;
- const done=c=>state.cinemaDone.includes(c.id);
+ const length=c=>Math.round(c.end-c.start);
  const url=c=>'#cinema/'+c.key;
- const visible=()=>list.filter(c=>filter==='all'||c.type===filter);
- const next=c=>{const items=visible();return items[(items.indexOf(c)+1)%items.length]};
- const ext=(link,label)=>`<a href="${link}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`;
- const transcripts=['双语字幕','只看日文','关闭字幕'];
- const beatSrc=s=>window.SOUNDS[s]||'assets/daily/beat-'+s+'.mp3';
- let active=null,filter='all',captions=0;
-
- function ruby(line){
-  if(!state.furigana)return line.jp;
-  return line.form.replace(/([一-龯々]+)\[([^\]]+)\]/gu,'<ruby>$1<rt>$2</rt></ruby>');
+ const done=c=>state.cinemaDone.includes(c.id);
+ const visible=()=>list.filter(c=>filter==='全部'||c.type===filter);
+ const source=c=>`<a class="cn-ref" href="${c.link}" rel="noopener noreferrer" target="_blank">${c.label} ↗</a>`;
+ const ruby=l=>state.furigana?l.form.replace(/([一-龯々]+)\[([^\]]+)\]/gu,'<ruby>$1<rt>$2</rt></ruby>'):l.jp;
+ const filters=['全部',...new Set(list.map(c=>c.type))];
+ const labels=['双语','日文','盲听'];
+ let filter='全部',captions=0,active,observer,answer,preview;
+ function previews(){
+  observer?.disconnect();
+  const show=el=>{
+   el.onloadeddata=()=>el.classList.add('cn-ready');
+   el.src=el.dataset.src;
+  };
+  if('IntersectionObserver' in window)observer=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);show(entry.target)}
+  },{rootMargin:'90px'});
+  main.querySelectorAll('.cn-photo[data-src]').forEach(el=>observer?observer.observe(el):show(el));
  }
- function source(c){
-  const credits=c.lines.map((l,i)=>ext('assets/daily/credits.html#'+l.id.slice(5),'第'+(i+1)+'句')).join('　');
-  return `<div class="cn-source">
-    <div class="cn-refs">${ext(c.link,c.label)}${c.clip&&c.source?ext(c.source,'第一集剧情'):''}</div>
-    <p>AI 场景示意图，例句配音取自「生活日语」。<br>教学录音来源　${credits}</p>
-   </div>`;
- }
- function cards(subset){
-  return `<div class="cn-grid">${subset.map(c=>`<article class="cn-card">
+ function cards(items){
+  return `<div class="cn-grid">${items.map(c=>`<article class="cn-card">
    <a href="${url(c)}">
     <div class="cn-image">
-     ${art(c)}
-     <span class="cn-time">${c.type} · ${c.year}</span>
+     <span class="cn-cover-text" lang="ja">${c.original}</span>
+     ${c.youtube?`<img class="cn-photo" src="https://i.ytimg.com/vi/${c.youtube}/hqdefault.jpg" loading="lazy" alt="">`:
+      `<video crossorigin="anonymous" class="cn-photo${c.split?' cn-two':''}" data-src="${c.src}#t=${c.poster}" playsinline muted preload="metadata" aria-hidden="true"></video>`}
+     <span class="cn-time">${icon('play',12)} ${length(c)} 秒　${c.lines.length} 句</span>
      ${done(c)?`<span class="cn-done">${icon('check',14)}已练习</span>`:''}
     </div>
-    <div class="cn-card-copy"><h3>${c.movie}</h3><p>${c.title}</p></div>
-   </a>${star(c.id,c.movie)}
+    <div class="cn-card-copy"><h3>${c.title}</h3><p>${c.movie}　·　${c.scene}</p></div>
+   </a>${star(c.id,c.title)}
   </article>`).join('')}</div>`;
  }
  function shelf(){
   const total=list.filter(done).length;
   main.innerHTML=`<section class="cn-page">
-    <div class="cn-header">
-     <div>${heading('影视日语','film','h1')}<p>跟着现代日剧与电影，每次练两句生活日语。</p></div>
-     <div class="cn-count"><span>已练习 <b>${total}</b> / ${list.length}</span><progress max="${list.length}" value="${total}"></progress></div>
-    </div>
-    <div class="cn-filter" role="group" aria-label="片段类型">
-     ${[['all','全部'],['日剧','日剧'],['电影','电影']].map(([id,t])=>`<button data-action="cin-filter" data-id="${id}" aria-pressed="${filter===id}">${t}</button>`).join('')}
-    </div>
-    <div class="cn-section">${cards(visible())}</div>
-   </section>`;
+   <div class="cn-header">
+    <div>${heading('影视日语','film','h1')}<p>先看一遍原片，再点一句字幕，听演员怎么说。</p></div>
+    <div class="cn-count"><span>已练习 <b>${total}</b> / ${list.length}</span><progress max="${list.length}" value="${total}"></progress></div>
+   </div>
+   <div class="cn-filter" role="group" aria-label="片段类型">
+    ${filters.map(f=>`<button data-action="cin-filter" data-id="${f}" aria-pressed="${filter===f}">${f}</button>`).join('')}
+   </div>
+   <div class="cn-section">${cards(visible())}</div>
+  </section>`;
  }
  function home(){
-  return `<section class="block cn-preview"><div class="bar">${heading('影视日语','film')}<a href="#cinema" class="more">全部 ${list.length} 部</a></div>${cards(list.slice(0,3))}</section>`;
+  return `<section class="block cn-preview"><div class="bar">${heading('影视日语','film')}<a href="#cinema" class="more">全部 ${list.length} 段</a></div>${cards(list.slice(0,3))}</section>`;
  }
  function saved(items){
   return `<section class="block"><div class="bar">${heading('影视日语','film')}</div>${cards(items)}</section>`;
  }
- function words(line){
-  return line.terms.map((t,j)=>{
-   const sounds=t.sounds.split(' ');
-   const beats=window.dailyBeats(t.read).map((kana,i)=>`<button data-action="cin-beat" data-id="${sounds[i]}" aria-label="${kana==='っ'?'促音，停一拍':'听 '+kana+' '+sounds[i]}"><span lang="ja">${kana}</span>${state.roman?`<small>${kana==='っ'?'停':sounds[i]}</small>`:''}</button>`).join('');
-   return `<div class="cn-word"><div class="cn-beats">${beats}</div>
-    <button class="cn-term" data-action="cin-word" data-id="${j}" aria-label="听词语 ${t.jp}">
-     <b lang="ja">${t.jp} ${icon('sound',14)}</b><span class="cn-zh">${t.zh}</span>
-    </button></div>`;
-  }).join('');
+ function player(c){
+  return `<div class="cn-media">
+   <div class="cn-screen ${c.youtube?'cn-yt':c.split?'cn-pair':'cn-vertical'}">
+    ${c.youtube?'':`<video crossorigin="anonymous" playsinline preload="metadata" aria-label="${c.movie} · ${c.title}" disablepictureinpicture></video>`}
+   </div>
+   <div class="cn-message" role="status" hidden></div>
+  </div>`;
+ }
+ function word(t,j,c){
+  const sounds=t.sounds.split(' ');
+  const beats=window.dailyBeats(t.read).map((b,i)=>`<span lang="ja">${b}${state.roman?`<small>${b==='っ'?'停':sounds[i]}</small>`:''}</span>`).join('');
+  return `<button class="cn-word" data-action="cin-word" data-id="${j}" aria-label="${t.jp.replace(/[、。？！]/gu,'')}，${t.zh}，${c.youtube?'听所在句':'听原声'}">
+    <b lang="ja">${t.jp.replace(/[、。？！]/gu,'')}${c.youtube?'':icon('sound',14)}</b>
+    <span class="cn-beats">${beats}</span>
+    <span class="cn-zh">${t.zh}</span>
+   </button>`;
  }
  function lesson(c){
-  if(!visible().includes(c))filter='all';
-  const items=visible(),i=items.indexOf(c),prev=items[(i+items.length-1)%items.length],following=next(c);
+  if(!visible().includes(c))filter='全部';
+  const order=visible().length>1?visible():list,index=order.indexOf(c);
+  const prev=order[(index+order.length-1)%order.length],next=order[(index+1)%order.length];
   main.innerHTML=`<section class="cn-lesson" data-captions="${captions}">
    <div class="cn-top"><a class="back" href="#cinema">${icon('prev',18)}影视日语</a>
-    <div><a href="${url(prev)}" aria-label="上一段">${icon('prev',18)}</a><span>${pad(i+1)} / ${pad(items.length)}</span><a href="${url(following)}" aria-label="下一段">${icon('next',18)}</a></div>
+    <div><a href="${url(prev)}" aria-label="上一段">${icon('prev',18)}</a><span>${pad(index+1)} / ${pad(order.length)}</span><a href="${url(next)}" aria-label="下一段">${icon('next',18)}</a></div>
+   </div>
+   <div class="cn-mast">
+    <div class="cn-kicker">${c.movie}<i></i>${c.year} · ${c.scene}</div>
+    <h1>${c.title}</h1>${star(c.id,c.title)}<p>${c.intro}</p>
    </div>
    <div class="cn-layout">
-    <div class="cn-mast">
-     <div class="cn-kicker">${c.type}情景练习<i></i>${c.movie} · ${c.year}</div>
-     <h1>${c.title}</h1>${star(c.id,c.movie)}
-     <p>${c.intro}</p>
-    </div>
-    <div class="cn-screen">
-     <div class="cn-frame">
-      ${art(c)}<audio preload="metadata" src="${c.lines[0].audio}"></audio>
-      <span class="cn-badge">情景示范 · 教学录音</span>
-      <button class="cn-overlay" data-action="cin-play" aria-label="连听两句"><span>${icon('play',26)}</span></button>
-      <div class="cn-sub" aria-hidden="true"></div>
-      <progress aria-label="播放进度" max="1" value="0"></progress>
-     </div>
-     <div class="cn-controls">
-      <button class="cn-play" data-action="cin-play">${icon('play',17)}连听两句</button>
-      <button data-action="cin-slow" aria-pressed="false" title="以 0.75 倍速听">慢速 0.75×</button>
-      <label><select aria-label="字幕显示">${transcripts.map((s,i)=>`<option value="${i}" ${i===captions?'selected':''}>${s}</option>`).join('')}</select>${icon('down',14)}</label>
-     </div>
-     ${source(c)}
-    </div>
-    <div class="cn-study">
-     <div class="cn-blind">${icon('headset',26)}<b>先听，猜猜对方说了什么。</b><button class="pill light sm" data-action="cin-reveal">查看双语字幕</button></div>
-     <div class="cn-transcript">
-      <div class="cn-lines" role="group" aria-label="点一句听示范">
-       ${c.lines.map((l,n)=>`<button data-action="cin-line" data-id="${n}" aria-pressed="${n===c.focus}"><span class="cn-no">${pad(n+1)}</span><span><b lang="ja">${ruby(l)}</b><span class="cn-zh">${l.zh}</span></span>${icon('sound',19)}</button>`).join('')}
+    <div class="cn-left">
+     <div class="cn-deck">
+      ${player(c)}
+      <div class="cn-controls">
+       <div class="cn-progress"><progress aria-label="本段播放进度" max="${c.end-c.start}" value="0"></progress><span>00:00 / 00:${pad(length(c))}</span></div>
+       <div class="cn-buttons">
+        <button class="cn-play" data-action="cin-play">${icon('play',16)}播放整段</button>
+        <button class="cn-repeat" data-action="cin-repeat">${icon('repeat',16)}重听本句</button>
+        <button class="cn-follow" data-action="cin-follow">${icon('wave',18)}慢速跟读</button>
+       </div>
       </div>
-      <div class="cn-small-head"><span>点假名听单音，点词听连读</span><button class="cn-follow" data-action="cin-follow">${icon('repeat',15)}慢速跟读</button></div>
-      <div class="cn-words">${words(c.focusLine)}</div>
-      <p class="cn-tip cn-zh">${icon('tip',17)}<span>${c.focusLine.tip}</span></p>
      </div>
-     <div class="cn-bottom">
-      <button class="pill cn-quiz" data-action="cin-quiz">${done(c)?icon('check',18)+'再练一次':icon('headset',18)+'听一句，选意思'}</button>
-      <a href="${url(following)}">下一段${icon('next',16)}</a>
+     <div class="cn-credit">${source(c)}${c.split?'<button data-action="cin-frame">完整画幅</button>':''}<span class="cn-state" role="status">演员原声</span></div>
+    </div>
+    <div class="cn-script">
+     <div class="cn-small-head"><h2>逐句听</h2>
+      <div class="cn-modes" role="group" aria-label="字幕显示">${labels.map((s,i)=>`<button data-action="cin-caption" data-id="${i}" aria-pressed="${captions===i}">${s}</button>`).join('')}</div>
      </div>
-     ${done(c)?planner.note(c.id):''}
-     <a href="#daily/${c.daily}" class="cn-related cn-zh">在「生活日语」里练习这句话${icon('next',14)}</a>
+     <div class="cn-lines">${c.lines.map((l,i)=>`<button data-action="cin-line" data-id="${i}" aria-current="${i===0}" class="cn-line">
+       <span class="cn-num">${pad(i+1)}</span>
+       <span class="cn-dialogue"><b lang="ja">${ruby(l)}</b><span>${l.zh}</span></span>
+       <span class="cn-hidden-text">第 ${i+1} 句 · ${(l.end-l.start).toFixed(1)} 秒</span>${icon('sound',17)}
+      </button>`).join('')}</div>
     </div>
    </div>
+   <div class="cn-study">
+    <div class="cn-small-head"><h2>逐词拆解 <span class="cn-index"></span></h2>
+     <button class="cn-line-again" data-action="cin-repeat">${icon('sound',16)}听完整句</button>
+    </div>
+    <div class="cn-analysis"></div>
+   </div>
+   <div class="cn-bottom"><div><button class="pill" data-action="cin-quiz">${icon('headset',18)}${done(c)?'再练一次':'听力小测'}</button>${planner.note(c.id)}</div>
+    <a href="${url(next)}">下一段 · ${next.title}${icon('next',17)}</a>
+   </div>
   </section>`;
-  document.title=c.movie+' · '+c.title+' · 影视日语 · 日和日语';
-  return player(c);
- }
-
- // Reuse the same unlocked audio element for both lines and the speaking pause.
- function player(c){
-  const root=main.querySelector('.cn-lesson'),$=s=>root.querySelector(s);
-  const media=$('audio'),overlay=$('.cn-overlay'),caption=$('.cn-sub'),bar=$('progress');
-  const rows=[...root.querySelectorAll('.cn-lines button')],speed=$('[data-action="cin-slow"]');
-  let selected=c.focus,job=0,timer=0,mode='',slow=false,resume=null;
-  const setLabel=(btn,key,title)=>{btn.innerHTML=icon(key,16)+title};
-  function choose(i){
-   if(i===selected)return;
+  const root=main.querySelector('.cn-lesson'),$=sel=>root.querySelector(sel);
+  const rows=[...root.querySelectorAll('.cn-line')],progress=$('progress');
+  const setLabel=(node,name,label)=>{node.innerHTML=icon(name,16)+label};
+  let selected=-1,mode='',timer,run=0,heard=false;
+  function select(i,scroll=false){
+   if(selected===i)return;
    selected=i;
-   rows.forEach((btn,n)=>btn.setAttribute('aria-pressed',n===i));
-   $('.cn-words').innerHTML=words(c.lines[i]);
-   $('.cn-tip span').textContent=c.lines[i].tip;
-   $('.cn-related').href='#daily/'+c.lines[i].id;
-  }
-  function stop(){
-   job++;
-   clearTimeout(timer);
-   media.onended=media.ontimeupdate=null;
-   media.pause();mode='';resume=null;
-   root.removeAttribute('data-running');
-   caption.textContent='';
-   rows.forEach(btn=>btn.classList.remove('cn-hearing'));
-   setLabel($('.cn-play'),'play','连听两句');
-   overlay.setAttribute('aria-label','连听两句');
-   setLabel($('.cn-follow'),'repeat','慢速跟读');
-  }
-  function start(which,index,at=0){
-   stopAudio();
-   const run=job,all=which==='full',shadow=which==='follow';
-   function play(i,from=0,again=false){
-    if(job!==run)return;
-    const line=c.lines[i];
-    mode=which;root.dataset.running=which;
-    choose(i);
-    setLabel($('.cn-play'),all?'pause':'stop',all?'暂停':'停止');
-    overlay.setAttribute('aria-label',all?'暂停':'停止');
-    if(shadow)setLabel($('.cn-follow'),'stop',again?'跟读 2 / 2':'跟读 1 / 2');
-    const count=all?c.lines.length:1;
-    const update=()=>{
-     const part=media.duration?media.currentTime/media.duration:0;
-     bar.value=((all?i:0)+part)/count;
-    };
-    media.onended=()=>{
-     if(job!==run)return;
-     update();
-     if(all&&i+1<c.lines.length){
-      timer=setTimeout(()=>play(i+1),480);
-     }else if(shadow&&!again){
-      mode='gap';root.dataset.running=mode;
-      setLabel($('.cn-follow'),'stop','轮到你读');
-      timer=setTimeout(()=>play(i,0,true),Math.max(2000,media.duration*1450+600));
-     }else stop();
-    };
-    const fail=()=>{
-     if(job!==run)return;
-     stop();notice('录音未能载入，请检查网络后重试。');
-    };
-    try{
-     if(media.getAttribute('src')!==line.audio)media.src=line.audio;
-     else if(!from)media.currentTime=0;
-     media.preservesPitch=true;
-     media.defaultPlaybackRate=media.playbackRate=(shadow||slow) ? .75 : 1;
-     media.play().then(()=>{
-      if(job!==run)return;
-      record();media.ontimeupdate=update;update();
-      rows.forEach((btn,n)=>btn.classList.toggle('cn-hearing',i===n));
-      caption.innerHTML=`<b lang="ja">${ruby(line)}</b><span class="cn-zh">${line.zh}</span>`;
-     }).catch(fail);
-    }catch{fail()}
+   rows.forEach((row,n)=>row.setAttribute('aria-current',n===i));
+   const l=c.lines[i];
+   $('.cn-index').textContent=pad(i+1)+' / '+pad(rows.length);
+   $('.cn-analysis').innerHTML=`<div class="cn-selected"><b lang="ja">${ruby(l)}</b><span>${l.zh}</span></div>
+    <div class="cn-terms">${l.terms.map((t,j)=>word(t,j,c)).join('')}</div>
+    <div class="cn-tip">${icon('tip',17)}<p>${l.tip}</p></div>
+    <p class="cn-hint">${c.youtube?'点词卡回听它所在的整句，留意演员的停顿。':'点词卡听原声。短助词和相邻词连读时会一起播放。'}</p>`;
+   if(scroll){
+    const box=$('.cn-lines'),row=rows[i];
+    const y=row.getBoundingClientRect().top-box.getBoundingClientRect().top;
+    if(y<0||y+row.offsetHeight>box.clientHeight)box.scrollTop+=y-10;
    }
-   play(index,at);
   }
-  function setCaptions(value){
-   captions=value;root.dataset.captions=value;
-   $('select').value=String(value);
+  select(0);
+  function time(t){
+   progress.value=Math.max(0,t-c.start);
+   const seconds=t>=c.end-.02?length(c):Math.floor(progress.value);
+   $('.cn-progress span').textContent='00:'+pad(seconds)+' / 00:'+pad(length(c));
+   if(mode==='all'){
+    const at=c.lines.findIndex(l=>t>=l.start&&t<l.end);
+    if(at>=0)select(at,true);
+   }
   }
-  $('select').onchange=ev=>setCaptions(Number(ev.target.value));
-  $('.cn-source').addEventListener('click',e=>{if(e.target.closest('a'))stopAudio()});
+  function reset(){
+   run++;clearTimeout(timer);mode='';delete root.dataset.running;
+   root.querySelectorAll('.cn-hearing').forEach(el=>el.classList.remove('cn-hearing'));
+   setLabel($('.cn-play'),'play','播放整段');
+   setLabel($('.cn-follow'),'wave','慢速跟读');
+   $('.cn-state').textContent='演员原声';
+  }
+  function stop(){media.pause();reset()}
+  const media=window.cinemaMedia.mount($('.cn-media'),c,{
+   time,manual:()=>start('all',0),error:reset,
+   rate:rate=>{if(mode==='follow'&&rate!==.75)notice('片方播放器当前使用 '+rate+' 倍速')},
+   started:()=>{if(!heard){heard=true;record()}},
+   done:()=>{
+    if(mode!=='follow'||root.dataset.running==='again'){reset();return}
+    const id=run,line=c.lines[selected];
+    root.dataset.running='gap';$('.cn-state').textContent='轮到你读了';
+    timer=setTimeout(()=>{
+     if(id!==run||!root.isConnected)return;
+     root.dataset.running='again';$('.cn-state').textContent='再听一次 · 0.75×';
+     time(line.start);media.play(line,.75);
+    },Math.max(1650,(line.end-line.start)*1350+450));
+   }
+  });
+  if(!c.youtube)$('video').onclick=()=>mode?stop():start('all',0);
+  function start(kind,i,j){
+   stopAudio();mode=kind;select(i,true);
+   const l=c.lines[i];
+   let range=kind==='all'?c:l;
+   if(kind==='word'){
+    const t=l.terms[j];
+    if(!c.youtube){
+     let a=j,b=j;
+     // Spoken particles often last under a quarter second. Retain the
+     // adjoining beat rather than turning these into unintelligible clicks.
+     if(t.end-t.start<.34){if(a>0)a--;else if(b+1<l.terms.length)b++}
+     range={start:Math.max(l.start,l.terms[a].start-.045),end:Math.min(l.end,l.terms[b].end+.055)};
+    }
+    root.querySelectorAll('.cn-word')[j].classList.add('cn-hearing');
+   }
+   root.dataset.running=kind;
+   time(range.start);
+   setLabel($('.cn-play'),'stop','停止');
+   if(kind==='follow')setLabel($('.cn-follow'),'stop','结束跟读');
+   $('.cn-state').textContent=kind==='follow'?'跟读 · 0.75×':kind==='all'?'整段播放':kind==='word'&&!c.youtube?'词组原声':'单句回放';
+   media.play(range,kind==='follow' ? .75 : kind==='word'&&!c.youtube ? .82 : 1);
+  }
   function act(action,btn){
-   const n=Number(btn.dataset.id);
+   const j=Number(btn.dataset.id);
    switch(action){
-    case 'cin-play':
-     if(mode==='full'){
-      const pos=media.ended?{i:selected+1,at:0}:{i:selected,at:media.currentTime};
-      stop();
-      if(pos.i<c.lines.length){
-       resume=pos;setLabel($('.cn-play'),'play','继续播放');
-       overlay.setAttribute('aria-label','继续播放');
-      }
-      return;
-     }
-     if(mode){stop();return}
-     start('full',resume?.i||0,resume?.at||0);break;
-    case 'cin-slow':
-     slow=!slow;speed.setAttribute('aria-pressed',slow);
-     if(!mode)start('full',resume?.i||0,resume?.at||0);
-     else if(mode==='full'||mode==='line')media.playbackRate=slow ? .75 : 1;
-     break;
-    case 'cin-line':
-     if(mode==='line'&&n===selected){stop();return}
-     start('line',n);break;
-    case 'cin-follow':
-     if(mode==='follow'||mode==='gap'){stop();return}
-     start('follow',selected);break;
-    case 'cin-reveal':setCaptions(0);break;
-    case 'cin-word':{
-     const term=c.lines[selected].terms[n];
-     playSample(term.audio||beatSrc(term.sounds),btn,term.audio ? .78 : 1,()=>record());
-     break;
-    }
-    case 'cin-beat':{
-     const sound=btn.dataset.id;
-     if(btn.textContent.includes('っ')){restBeat(btn);notice('小「っ」不发声，停一拍再读下一个音。');break}
-     playSample(beatSrc(sound),btn,window.SOUNDS[sound]?1:.82,()=>record());
-     break;
-    }
+    case 'cin-play':return mode?stop():start('all',0);
+    case 'cin-line':return start('line',j);
+    case 'cin-repeat':return start('line',selected);
+    case 'cin-follow':return mode==='follow'?stop():start('follow',selected);
+    case 'cin-word':return start('word',selected,j);
+    case 'cin-frame':btn.textContent=$('.cn-pair').classList.toggle('cn-original')?'聚焦画面':'完整画幅';return;
+    case 'cin-caption':
+     captions=j;root.dataset.captions=j;
+     root.querySelectorAll('.cn-modes button').forEach((el,k)=>el.setAttribute('aria-pressed',k===j));
    }
   }
-  return {act,stop,c};
+  return {c,next,stop,act,destroy(){reset();media.destroy()}};
  }
- function quiz(c){
-  const opts=shuffled([c.focusLine.zh,...c.wrong]);
-  modal('听一句，选意思',`<div class="cn-ask">
-   <p>听一遍情景示范，选出这句话的意思。</p>
-   <div><button class="pill light sm" data-action="cin-listen">${icon('sound',17)}再听一次</button>
-   <button class="pill light sm" data-action="cin-quiet">${icon('wave',16)}慢速听</button></div>
-   ${opts.map((o,i)=>`<button data-action="cin-answer" data-id="${i}">${o}</button>`).join('')}
+ function stopPreview(){
+  if(!preview)return;
+  preview.destroy();
+  preview=null;
+  dialog.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));
+ }
+ function review(c){
+  return `<div class="cn-mini">${player(c)}<div class="cn-credit">${source(c)}<span>${c.movie}</span></div></div>`;
+ }
+ function listen(c,slow,btn){
+  if(btn.classList.contains('playing'))return stopAudio();
+  const target=dialog.querySelector('.cn-media');
+  if(!target)return;
+  // Keep the iframe between replays so the learner only loads the player once.
+  if(!preview){
+   stopAudio();
+   preview=window.cinemaMedia.mount(target,c,{done:clear,error:clear,manual:()=>listen(c,false,btn)});
+  }else{preview.pause();clear()}
+  function clear(){dialog.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'))}
+  btn.classList.add('playing');
+  preview.play(c.focusLine,slow ? .75 : 1);
+ }
+ function quiz(c,next){
+  const options=shuffled([c.focusLine.zh,...c.wrong]);
+  modal('听力小测',`<div class="cn-ask">
+   ${review(c)}
+   <div class="cn-again"><button data-action="cin-listen">${icon('sound',17)}听原声</button><button data-action="cin-quiet">${icon('repeat',17)}慢速听</button></div>
+   <h3>片中这句话是什么意思？</h3>
+   ${options.map((text,i)=>`<button class="cn-option" data-action="cin-answer" data-id="${i}">${text}</button>`).join('')}
    <div class="cn-result" role="status"></div>
   </div>`,'cn-modal');
-  const play=(slow,btn)=>playSample(c.audio,btn,slow ? .75 : 1,()=>record());
-  play(false,dialog.querySelector('[data-action="cin-listen"]'));
+  const replay=slow=>listen(c,slow,dialog.querySelector(slow?'[data-action="cin-quiet"]':'[data-action="cin-listen"]'));
+  replay(false);
   return (action,btn)=>{
-   if(action!=='cin-answer')return play(action==='cin-quiet',btn);
+   if(action!=='cin-answer')return listen(c,action==='cin-quiet',btn);
    const result=dialog.querySelector('.cn-result');
    if(!result||btn.disabled)return;
-   if(opts[Number(btn.dataset.id)]!==c.focusLine.zh){
+   if(options[Number(btn.dataset.id)]!==c.focusLine.zh){
     btn.disabled=true;btn.classList.add('cn-miss');
-    result.textContent='再听一遍试试，这次会慢一点。';
-    play(true,dialog.querySelector('[data-action="cin-quiet"]'));
-    return;
+    result.textContent='再听一遍，留意这句话的语气。';
+    dialog.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));
+    replay(true);return;
    }
-   stopAudio();
+   preview?.pause();
+   dialog.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));
    dialog.querySelectorAll('[data-action="cin-answer"]').forEach(el=>el.disabled=true);
    btn.classList.add('cn-hit');
    add(state.cinemaDone,c.id);record();planner.learn(c.id);
    result.innerHTML=`<b lang="ja">${c.focusLine.jp}</b><p>${c.focusLine.zh} 这句已纳入复习计划。</p>
-    <a href="${url(next(c))}" class="pill wide">下一段 · ${next(c).title}${icon('next',15)}</a>`;
+    <a href="${url(next)}" class="pill wide">下一段 · ${next.title}${icon('next',15)}</a>`;
+   result.scrollIntoView({block:'nearest'});
   };
  }
- let answer;
  function render(key){
   const c=list.find(t=>t.key===key);
   active=answer=null;
   if(!c){
-   if(key){history.replaceState(null,'','#cinema');filter='all'}
+   if(key){history.replaceState(null,'','#cinema');filter='全部'}
    shelf();return null;
   }
   active=lesson(c);return active;
  }
  function act(action,btn){
   if(action==='cin-filter'){
-   filter=btn.dataset.id;shelf();
+   filter=btn.dataset.id;shelf();previews();
    main.querySelector('.cn-filter [aria-pressed="true"]').focus({preventScroll:true});return;
   }
   if(!active)return;
-  if(action==='cin-quiz'){answer=quiz(active.c);return}
+  if(action==='cin-quiz'){answer=quiz(active.c,active.next);return}
   if(dialog.open){answer?.(action,btn);return}
   active.act(action,btn);
  }
- return {act,render,home,saved};
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&(preview||main.querySelector('.cn-lesson[data-running]')))stopAudio();
+ });
+ return {act,render,home,saved,previews,review,listen,stopPreview};
 };

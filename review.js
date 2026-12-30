@@ -28,8 +28,11 @@ window.createReview=function({steps,units,kana,stories,state,icon,modal,dialog,r
    aliases.set(id,register(tag(jp),{jp,read,sounds,zh,audio,terms,kind:terms?'短句':'词汇'}));
   });
  }
- // Modern scenes share a card with the same recording in daily practice.
- for(const c of window.CINEMA)aliases.set(c.id,aliases.get(c.daily));
+ // Each role has its own recording, even if a phrase is also in the daily set.
+ for(const c of window.CINEMA){
+  const {jp,read,zh}=c.focusLine;
+  aliases.set(c.id,register('scene:'+c.id,{jp,read,zh,audio:c.id,kind:'影视'}));
+ }
  for(const group of window.STARTER_GROUPS){
   for(const {jp,read,sounds,zh,audio} of group.words){
    aliases.set(audio,register(tag(jp),{jp,read,sounds,zh,audio,kind:'词汇'}));
@@ -218,14 +221,14 @@ window.createReview=function({steps,units,kana,stories,state,icon,modal,dialog,r
   const q=c.questions?.[round%2];
   const listen=round===2&&!!c.audio;
   const reverse=round===1&&!c.sound&&!q;
-  const question=q?q.q:listen?(c.sound?'点一下发音，跟着读一遍。':'先听录音，想想是什么意思。'):reverse?'用日语怎么说？':c.sound?'这个字怎么读？':'先读一遍，想想是什么意思。';
+  const question=q?q.q:listen?(c.sound?'点一下发音，跟着读一遍。':c.kind==='影视'?'先听原声，想想是什么意思。':'先听录音，想想是什么意思。'):reverse?'用日语怎么说？':c.sound?'这个字怎么读？':'先读一遍，想想是什么意思。';
   const front=q||listen?'':reverse?c.zh:c.jp;
   const reading=reveal?answerReading(c):c.read;
   const answer=q?q.choices[q.answer]:reverse||listen?c.jp:reading;
   const detail=q?q.why:reverse?reading:listen?reading+(c.sounds?'<br>':' · ')+c.zh:c.zh;
   const next=round===2?'完成三轮':(plan.days[round+1]-plan.days[round])+' 天后';
   const progress=practice?'自由练习':`${c.kind} · 第 ${round+1} / 3 轮`;
-  const audio=c.audio?'<div class="rv-listen">'+action('listen',icon('sound',18)+'听发音')+action('slow',icon('wave',17)+'慢慢听')+'</div>':'';
+  const audio=c.audio?'<div class="rv-listen">'+action('listen',icon('sound',18)+(c.kind==='影视'?'听原声':'听发音'))+action('slow',icon('wave',17)+'慢慢听')+'</div>':'';
   show(practice?'随手练习':'今日复习',`
     <div class="rv-meta"><span>${progress}</span><span>${index+1} / ${ids.length}</span></div>
     <div class="rv-meter"><span style="width:${100*(index+1)/ids.length}%"></span></div>

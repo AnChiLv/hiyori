@@ -1,58 +1,110 @@
 'use strict';
-// Stable keys also identify the three earlier modern lessons in bookmarks.
+// All boundaries are seconds in the publisher's edit. The number on a word
+// is its onset, not a duration estimated from the number of characters.
 window.CINEMA=(()=>{
- const catalogue=[
-  {key:'friends',movie:'重启人生',original:'ブラッシュアップライフ',type:'日剧',year:2023,
-   title:'约朋友吃晚饭',intro:'麻美和两个从小一起长大的朋友，吃顿饭也能聊很久。换你来约她们，先问明天有没有安排，再提个时间。',
-   source:'https://www.ntv.co.jp/brushup-life/story/01.html',clip:'60GjNHWg35I',label:'Hulu 日本 · 剧集预告',
-   practice:['plans-13','plans-2'],focus:1,wrong:['明天在哪里见？','今晚有空吗？']},
-  {key:'bread',movie:'花束般的恋爱',original:'花束みたいな恋をした',type:'电影',year:2021,
-   title:'河边分一块面包',intro:'从面包店出来，两个人在河边分着吃面包。你也想尝一口，怎么问对方呢？',
-   clip:'VpMxdhZifr0',label:'电影片段 · 两个人的新生活',
-   practice:['food-24','food-22'],focus:1,wrong:['这个面包多少钱？','你想吃什么面包？']},
-  {key:'walk',movie:'昨日的美食',original:'きのう何食べた？ season2',type:'日剧',year:2023,
-   title:'邀请朋友一起出门',intro:'第二季第六集，贤二告诉史朗，朋友约他们新年一起去参拜。试着先问对方周末有没有空，再发出邀请。',
-   clip:'Oz4cd6ZrplQ',label:'东京电视台 · 第二季第六集预告',
-   practice:['plans-21','plans-23'],focus:1,wrong:['你想自己去吗？','我们已经到了吗？']},
-  {key:'taxi',movie:'First Love 初恋',original:'First Love 初恋',type:'日剧',year:2022,
-   title:'坐上出租车，给司机指路',intro:'也英在札幌开出租车。想象你和朋友一起赶车，先商量怎么走，上车后再告诉司机往哪里转。',
-   clip:'GCO_dO8EnA4',label:'Netflix 日本 · 出租车访谈',
-   practice:['way-12','way-4'],focus:1,wrong:['请往左转。','请在这里停车。']},
-  {key:'spring',movie:'余命十年',original:'余命10年',type:'电影',year:2022,
-   title:'提醒对方别太勉强',intro:'茉莉和和人在同学会上重逢，慢慢走进彼此的生活。看出身边的人累了，可以用这两句话关心对方。',
-   clip:'P2tQ6Aqgz9k',label:'华纳日本 · 四季片段',
-   practice:['health-13','health-4'],focus:0,wrong:['路上小心哦。','记得带伞哦。']},
-  {key:'hotel',movie:'热点',original:'ホットスポット',type:'日剧',year:2025,
-   title:'在酒店前台问路',intro:'清美在山梨的一家酒店做前台。到了酒店，先问有没有电梯，再问洗手间在哪里。注意两种问法的区别。',
-   source:'https://www.ntv.co.jp/hotspot/story/01.html',clip:'yNy6fmLHe14',label:'Netflix 日本 · 剧集片段',
-   practice:['way-15','way-2'],focus:1,wrong:['出口在哪里？','这里有洗手间吗？']},
-  {key:'letter',movie:'四月女友',original:'四月になれば彼女は',type:'电影',year:2024,
-   title:'问对方在读什么',intro:'四月，藤代收到一封远方寄来的信。看到朋友在读信和在看照片，日语里的“看”分别怎么说？',
-   clip:'j7cochu2fe8',label:'东宝 · 电影短预告',
-   practice:['hobby-2','hobby-1'],focus:0,wrong:['你在写什么？','你在找什么？']},
-  {key:'earphones',movie:'静雪',original:'silent',type:'日剧',year:2022,
-   title:'从喜欢的歌聊起',intro:'紬和想因为都喜欢音乐而熟悉起来。跟刚认识的人聊音乐，可以先提一首歌，再问喜欢的歌手。',
-   source:'https://www.fujitv.co.jp/silent/_basic/backnumber/index-1.html',label:'富士电视台 · 第一集剧情',
-   practice:['hobby-3','hobby-8'],focus:0,wrong:['你会唱这首歌吗？','你喜欢这首歌吗？']},
-  {key:'snow',movie:'错过你的那些年',original:'青春18×2 君へと続く道',type:'电影',year:2024,
-   title:'列车开进雪原',intro:'列车驶入一片雪原。试着叫身边的人往窗外看，再说说这么冷的天，你想吃点什么。',
-   clip:'aZiMCTAZ58E',label:'电影片段 · 旅途中的相遇',
-   practice:['weather-2','weather-10'],focus:0,wrong:['外面在下雨哦。','明天会下雪哦。']}
- ];
- const bank=new Map(window.DAILY_SCENES.flatMap(s=>s.items.map(item=>[item.id,item])));
- function line(key){
-  const item=bank.get('life-'+key);
-  const sounds=item.sounds.split(' ');
-  const terms=item.terms.map(t=>({
-   jp:t.form.replace(/\[[^\]]+\]/gu,''),zh:t.zh,read:t.read,
-   sounds:sounds.slice(t.start,t.start+t.length).join(' '),
-   audio:t.audio?window.lifeAudioPath(t.audio):null
-  }));
-  return {id:item.id,form:item.form,jp:item.jp,read:item.read,zh:item.zh,tip:item.note,terms,audio:window.lifeAudioPath(item.audio)};
+ function line(end,zh,tip,...parts){
+  const terms=parts.map(([start,form,sounds,meaning],i)=>{
+   const jp=form.replace(/\[[^\]]+\]/gu,'');
+   const read=form.replace(/[一-龯々]+\[([^\]]+)\]/gu,'$1').replace(/[、。？！…]/gu,'');
+   return {start,end:parts[i+1]?.[0]??end,form,jp,read,sounds,zh:meaning};
+  });
+  const join=k=>terms.map(t=>t[k]).join('');
+  return {start:terms[0].start,end,terms,zh,tip,jp:join('jp'),form:join('form'),read:join('read')};
  }
- return catalogue.map((c,index)=>{
-  const lines=c.practice.map(line),focusLine=lines[c.focus];
-  return {...c,id:'cin-'+c.key,index,lines,focusLine,daily:focusLine.id,audio:focusLine.audio,
-   link:c.clip?'https://www.youtube.com/watch?v='+c.clip:c.source};
- });
+ function drama(entry,video){
+  return {movie:'重启人生',original:'ブラッシュアップライフ',year:2023,type:'日剧',label:'日本电视台 · 剧集官方博客',
+   link:'https://ameblo.jp/brushuplife-ntv/entry-'+entry+'.html',
+   src:'https://video.twimg.com/ext_tw_video/'+video.replace('/','/pu/vid/480x852/')+'.mp4?tag=12'};
+ }
+ const clips=[
+  {...drama('12791901605','1631175929635680258/dOXglGW5JzCFjFXk'),
+   key:'friends',title:'看你开车，感觉好神奇',scene:'车里的闲聊',intro:'朋友坐美穗开的车。听听她们怎么接一句「我懂」。',
+   poster:1.4,split:true,focus:1,wrong:['我也觉得她开得很稳。','这条路我特别熟。'],
+   lines:[
+    line(2.54,'总觉得，看到小美开车好神奇。','してんの 是把 しているの 说快了。这里的 の 把「小美在开车」整件事提出来。没有问对方。',
+     [.02,'なんか、','na n ka','总觉得'],[.47,'みーぽん','mi i po n','美穗的昵称'],[.92,'が','ga','点出谁在开车'],[1.03,'運転[うんてん]してんの','u n te n shi te n no','正在开车这件事'],[1.74,'不思議[ふしぎ]。','fu shi gi','好神奇']),
+    line(4.43,'我懂，特别不习惯，对吧？','わかる 单独说就能表示「我也有同感」。超 放在前面加强语气，和朋友说话时很常见。',
+     [2.54,'わかる。','wa ka ru','我懂'],[3.2,'超[ちょう]','cho u','特别'],[3.55,'違和感[いわかん]','i wa ka n','别扭的感觉'],[4,'ある','a ru','有'],[4.2,'よね。','yo ne','对吧']),
+    line(5.03,'是吗？','そう 的尾音往上扬，是轻轻反问。尾音往下降时，常表示「这样啊」。',
+     [4.43,'そう？','so u','是吗']),
+    line(7.53,'哎，真的很感慨啊。','いや 在这里是接话时的一声感叹。感慨深い 可以用在看到老朋友有了大变化的时候。',
+     [5.93,'いや、','i ya','哎'],[6.22,'感慨深[かんがいぶか]い','ka n ga i bu ka i','令人感慨'],[7.08,'よ。','yo','啊，强调感受']),
+    line(9.47,'那可是我们认识的那个小美啊！','あの 在这里唤起大家共同的回忆。が 后面省掉了前面刚聊过的「开车」。',
+     [7.89,'あの','a no','那个熟悉的'],[8.18,'みーぽん','mi i po n','小美'],[8.8,'が','ga','强调是她'],[8.98,'だよ。','da yo','就是啊']),
+    line(11.68,'对啊，居然是那个小美在开车呢。','してんだもん 说全是 しているんだもの。句尾 もん 带点撒娇，解释自己为什么这么感慨。',
+     [9.47,'だって、','da t te','因为嘛'],[9.8,'あの','a no','那个'],[10.03,'みーぽん','mi i po n','小美'],[10.5,'が','ga','点出主语'],[10.61,'運転[うんてん]してん','u n te n shi te n','正在开车'],[11.28,'だもん。','da mo n','可不就是嘛'])
+   ]},
+  {key:'bread',movie:'花束般的恋爱',original:'花束みたいな恋をした',year:2021,type:'电影',title:'怦然心动的那一刻',
+   scene:'车站相遇',intro:'错过末班车的那个晚上。先听麦的一声惊讶，再听绢的两句内心独白。',
+   youtube:'I7BIENRbF2g',link:'https://www.youtube.com/watch?v=I7BIENRbF2g',label:'Cinema Today · 电影长预告开场',leadIn:0,
+   focus:2,wrong:['我听到了脚步声。','我屏住了呼吸。'],
+   lines:[
+    line(2.93,'诶？','这个短促的 えっ 表示没想到。听麦怎么把声音突然收住，末尾的小 っ 不单独念成 つ。',
+     [1.81,'えっ？','e t','诶，表示惊讶']),
+    line(8.31,'预感到有什么要开始了，','何か 是「某件事」。始まる 放在 予感 前面，说明是怎样的预感。して 提示下一句还没说完。',
+     [5.6,'何[なに]か','na ni ka','有什么事'],[6.53,'が','ga','标出主语'],[6.66,'始[はじ]まる','ha ji ma ru','要开始'],[7.18,'予感[よかん]','yo ka n','预感'],[7.66,'が','ga','标出感受'],[7.77,'して、','shi te','感觉到，接下句']),
+    line(9.98,'我的心怦地跳了一下。','鳴った 是 鳴る 的过去式。中间的小 っ 要短暂停一拍。这里说的是心跳，用中文说「怦地跳了一下」更自然。',
+     [8.4,'心臓[しんぞう]','shi n zo u','心脏'],[9.27,'が','ga','标出主语'],[9.42,'鳴[な]った。','na t ta','怦地跳了一下'])
+   ]},
+  {...drama('12785505832','1616335969086767105/xy4Q0uuTn2wNTPgr'),
+   key:'soy',title:'煎蛋要不要淋酱油？',scene:'午饭时的玩笑',intro:'本来在聊喜欢哪款游戏，话题却拐到了猫狗和煎蛋。听听「派」怎么跟着话题变。',
+   poster:25.8,focus:1,wrong:['你在跟谁说话？','这是谁的故事？'],
+   lines:[
+    line(26.91,'非要选的话，我是爱狗派。','しいて言うなら 是「如果非得说一个的话」。把 犬 换成 猫，就成了喜欢猫的那一派。',
+     [25.45,'強[し]いて','shi i te','硬要'],[25.94,'言[い]うなら、','i u na ra','要说的话'],[26.33,'犬[いぬ]派[は]。','i nu ha','喜欢狗的人']),
+    line(27.8,'你在说什么呀？','何の話 是「什么话题」。朋友突然扯远了，就可以用这句接话。这里的 何 读 なん。',
+     [27.02,'何[なん]の','na n no','什么的'],[27.32,'話[はなし]？','ha na shi','话题']),
+    line(28.68,'我是酱油派。','开头的 あたし 是 私 的随意说法。醤油派 指喜欢放酱油的人，派 在这里读 ha。',
+     [27.81,'あたし、','a ta shi','我'],[28.08,'醤油[しょうゆ]派[は]。','sho u yu ha','喜欢放酱油']),
+    line(30.02,'嗯？你说煎蛋吗？','把食物的名字说成上扬的语气，就是在确认「你指的是这个吗」。',
+     [28.98,'うん、','u n','嗯'],[29.33,'目玉焼[めだまや]き？','me da ma ya ki','荷包蛋']),
+    line(30.49,'对。','そう 的尾音落下来，就是肯定对方刚才的猜测。',
+     [30.12,'そう。','so u','对']),
+    line(31.91,'嗯，我也放酱油。','も 是「也」。对方说过自己喜欢什么，你只要说 私も，就能表示「我也一样」。',
+     [30.64,'うん、','u n','嗯'],[31,'私[わたし]','wa ta shi','我'],[31.35,'も','mo','也'],[31.48,'醤油[しょうゆ]。','sho u yu','酱油']),
+    line(32.38,'那小夏呢？','人名后面加 は，再把尾音扬起来，就能把同一个问题递给另一个人。这里 は 读 wa。',
+     [31.93,'なっち','na t chi','小夏的昵称'],[32.25,'は？','wa','呢']),
+    line(32.83,'我吗？','不确定朋友是不是在问自己时，重复「我」并把尾音抬高。',
+     [32.46,'私[わたし]？','wa ta shi','我']),
+    line(33.02,'嗯。','这是熟人间的肯定回答。正式场合可以用 はい。',
+     [32.83,'うん。','u n','嗯']),
+    line(34.9,'小夏你喜欢《勇者斗恶龙》吧？','ドラクエ 是游戏名的简称。でしょ 放在最后，表示自己猜到了，想听对方确认。',
+     [33.02,'なっち','na t chi','小夏'],[33.54,'は','wa','说到你'],[33.7,'ドラクエ','do ra ku e','勇者斗恶龙'],[34.25,'派[は]','ha','爱好者'],[34.44,'でしょ？','de sho','对吧']),
+    line(35.85,'我是酱油派啊。','朋友把话题拉回游戏，她仍在说煎蛋。だよ 用来明确告诉对方自己的选择。',
+     [34.9,'醤油[しょうゆ]派[は]','sho u yu ha','酱油派'],[35.46,'だよ。','da yo','呀'])
+   ]},
+  {...drama('12784996912','1615661511040708608/LySbnoRuazG_mvku'),
+   key:'alarm',title:'特地早起，还设了闹钟',scene:'成人礼上的悄悄话',intro:'看着台上闹腾的同龄人，两个朋友却认真聊起他们一早付出的努力。',
+   poster:28.08,focus:4,wrong:['他们连闹钟响了都没听到。','他们把闹钟关掉了。'],
+   lines:[
+    line(22.96,'仔细想想啊……','たら 可以接在动词后面说「要是……」。这里用 考えたら 引出自己刚想到的事。',
+     [21.53,'考[かんが]えたら、','ka n ga e ta ra','想一想的话'],[22.55,'さ、','sa','啊，引出下文']),
+    line(23.29,'嗯。','这个短短的回应叫作附和，意思是「我在听，接着说」。',
+     [22.96,'うん。','u n','嗯']),
+    line(27.51,'为了那一下，他们还特地早起，穿好和服、做好发型才来呢。','连续几个 して 把动作串起来。先找出 早起き、着付け 和 セット 这三个词，就能听懂大意。',
+     [23.39,'あの','a no','那件事'],[23.67,'ために','ta me ni','为了'],[24.07,'わざわざ','wa za wa za','特意'],[24.58,'早起[はやお]きして、','ha ya o ki shi te','早起'],[25.37,'着付[きつ]けして、','ki tsu ke shi te','穿好和服'],[26.03,'セットして','se t to shi te','做好发型'],[26.53,'来[き]てる','ki te ru','来了'],[26.94,'んだよね。','n da yo ne','对吧']),
+    line(28.46,'对啊。','そう 先表示赞同，后面的 だよ 让回答听起来更肯定。',
+     [27.55,'そう','so u','对'],[28.03,'だよ。','da yo','啊']),
+    line(30.55,'人家还认认真真设了闹钟呢。','目覚まし 在这里指闹钟。かける 跟闹钟放在一起，就是「设闹钟」。かけてん 是 かけている 的口语音。',
+     [28.59,'ちゃんと','cha n to','好好地'],[29.01,'目覚[めざ]まし','me za ma shi','闹钟'],[29.57,'かけてん','ka ke te n','设好了'],[30,'だよ。','da yo','呢']),
+    line(32.54,'为了这一天，他们可最拼了。','前一句 かける 指设闹钟，这里 この日にかける 是「把心思都押在这一天」。同一个发音，接的词不同，意思也变了。',
+     [30.69,'一番[いちばん]','i chi ba n','最'],[31.12,'この日[ひ]','ko no hi','这一天'],[31.55,'に','ni','放在……上'],[31.66,'かけてる','ka ke te ru','投入了心思'],[32.19,'よね。','yo ne','对吧']),
+    line(34.56,'这么一想，都有点想哭了。','泣ける 表示某件事让人忍不住想哭。ね 邀请对方一起体会这个心情。',
+     [32.55,'そう','so u','那样'],[33.06,'思[おも]うと、','o mo u to','一想起来'],[33.61,'泣[な]ける','na ke ru','让人想哭'],[34.1,'ね。','ne','啊'])
+   ]},
+  {...drama('12790784695','1628716612055601152/Z9iG640X28R5Z5rT'),
+   key:'genius',title:'聪明的人也会丢三落四',scene:'午休时聊同事',intro:'午餐桌上，两人聊起天才同事。先听懂「明明……却……」，再接一句自己的看法。',
+   poster:4.6,focus:3,wrong:['其实他也没那么聪明。','听说她以前就认识他。'],
+   lines:[
+    line(1.17,'你说啊……','なんかさ 放在话头，常常只是想让朋友听自己接下来的想法。',
+     [.12,'なんか','na n ka','那个'],[.59,'さ、','sa','啊，唤起注意']),
+    line(4.83,'像那种明明特别聪明，却有点散漫的感觉，','のに 前后常有反差。这里先夸聪明，接着讲不拘小节。最后的 が 提示还要接着听。',
+     [1.5,'ああいう','a a i u','那种'],[1.97,'めちゃくちゃ','me cha ku cha','非常'],[2.75,'賢[かしこ]い','ka shi ko i','聪明'],[3.31,'のに、','no ni','明明……却'],[3.67,'だらしない','da ra shi na i','散漫'],[4.16,'感[かん]じ','ka n ji','感觉'],[4.45,'が、','ga','指出话题主体']),
+    line(7.16,'反倒显得像个天才，挺吸引人的吧？','名词后加 っぽい 表示「有……的感觉」。じゃない 用上扬的语气，想让朋友也认同。',
+     [5.12,'逆[ぎゃく]に','gya ku ni','反而'],[5.66,'天才[てんさい]','te n sa i','天才'],[6.02,'っぽくて','p po ku te','看起来像'],[6.39,'惹[ひ]かれる','hi ka re ru','被吸引'],[6.78,'んじゃない？','n ja na i','是吧']),
+    line(8.79,'嗯，毕竟他确实是天才啊。','実際 是「实际上」。用 ですし 收尾，轻轻补上理由，话说到这里就可以了。',
+     [7.16,'まあ、','ma a','嗯'],[7.43,'実際[じっさい]','ji s sa i','确实'],[7.82,'天才[てんさい]','te n sa i','天才'],[8.18,'ですし','de su shi','毕竟是'],[8.4,'ね。','ne','啊'])
+   ]}
+ ];
+ return clips.map((c,index)=>({...c,index,id:'cin-'+c.key,start:c.leadIn??c.lines[0].start,end:c.lines.at(-1).end,focusLine:c.lines[c.focus]}));
 })();
